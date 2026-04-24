@@ -258,7 +258,7 @@ DevConnect/
 ## 👨‍💻 Author
 
 **Ritesh Gite**  
-Full Stack Developer | MERN Stack Specialist
+Full Stack Developer 
 
 <div align="center">
 
