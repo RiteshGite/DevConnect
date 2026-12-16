@@ -1,32 +1,36 @@
 const jwt = require("jsonwebtoken");
-const User = require("../models/user");
+const User = require("../Models/User");
 
-const userAuth = async (req, res, next) => {
-    try {
-        const token = req.cookies?.token;
+const userauth = async (req, res, next) => {
+  try {
+    // 1. Read token from cookies
+    const { token } = req.cookies;
 
-        if (!token) {
-            return res.status(401).json({
-                success: false,
-                message: "Authorization required"
-            });
-        }
-
-        const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
-
-        const user = await User.findById(decoded.userId);
-        if (!user) {
-            return res.status(404).json({
-                success: false,
-                message: "User not found"
-            });
-        }
-
-        req.user = user;
-        next();
-    } catch (err) {
-        next(err);
+    if (!token) {
+      return res.status(401).send("Please Login!");
     }
+
+    // 2. Verify token
+    const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
+
+    const userId = decoded._id || decoded.userId;
+
+    // 3. Fetch user from DB (FIXED)
+    const user = await User.findById(userId);
+
+    if (!user) {
+      throw new Error("User not found");
+    }
+
+    // 4. Attach user to request
+    req.user = user;
+
+    // 5. Go to next middleware / route
+    next();
+
+  } catch (err) {
+    res.status(401).send("Auth Error: " + err.message);
+  }
 };
 
-module.exports = { userAuth };
+module.exports = userauth;
