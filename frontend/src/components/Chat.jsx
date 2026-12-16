@@ -1,3 +1,4 @@
+import { SendHorizontal } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { useParams, Navigate } from "react-router-dom";
 import { createSocketConnection } from "../utils/socket";
@@ -8,7 +9,7 @@ import { BASE_URL } from "../utils/constants";
 const Chat = () => {
   const user = useSelector((store) => store.user);
   const userId = user?._id;
-  const { targetUserId } = useParams();
+  const { targetUserid } = useParams();
 
   const [messages, setMessages] = useState([]);
   const [newMsg, setNewMsg] = useState("");
@@ -17,19 +18,20 @@ const Chat = () => {
   const [targetUser, setTargetUser] = useState(null);
 
   const socketRef = useRef(null);
-  const messagesContainerRef = useRef(null);
+  const messageContainerRef = useRef(null);
+  const isInitialLoad = useRef(true);
 
   // =========================
   // 🔹 Fetch Target User Info
   // =========================
   useEffect(() => {
-    if (!targetUserId) return;
+    if (!targetUserid) return;
 
     const fetchTargetUser = async () => {
       try {
         const res = await axios.get(
-          `${BASE_URL}/profile/targetUser/${targetUserId}`,
-          { withCredentials: true },
+          `${BASE_URL}/profile/targetUser/${targetUserid}`,
+          { withCredentials: true }
         );
         setTargetUser(res.data);
       } catch (err) {
@@ -38,17 +40,17 @@ const Chat = () => {
     };
 
     fetchTargetUser();
-  }, [targetUserId]);
+  }, [targetUserid]);
 
   // =========================
   // 🔹 Load Old Messages
   // =========================
   useEffect(() => {
-    if (!userId || !targetUserId) return;
+    if (!userId || !targetUserid) return;
 
     const fetchMessages = async () => {
       try {
-        const res = await axios.get(`${BASE_URL}/chat/${targetUserId}`, {
+        const res = await axios.get(`${BASE_URL}/chat/${targetUserid}`, {
           withCredentials: true,
         });
 
@@ -66,33 +68,32 @@ const Chat = () => {
     };
 
     fetchMessages();
-  }, [userId, targetUserId]);
+  }, [userId, targetUserid]);
 
   // =========================
   // 🔌 Socket Setup
   // =========================
   useEffect(() => {
-    if (!userId || !targetUserId) return;
+    if (!userId || !targetUserid) return;
 
     const socket = createSocketConnection();
     socketRef.current = socket;
 
-    socket.emit("joinChat", { targetUserId });
-    socket.emit("checkOnlineStatus", { targetUserId });
+    socket.emit("joinChat", { targetUserid });
+    socket.emit("checkOnlineStatus", { targetUserid });
 
     socket.on("onlineStatus", (data) => {
       setIsOnline(data.online);
     });
 
     socket.on("userStatusChanged", (data) => {
-      if (data.userId === targetUserId) {
+      if (data.userId === targetUserid) {
         setIsOnline(data.online);
       }
     });
 
     socket.on("receiveMessage", (data) => {
       setMessages((prev) => {
-        // prevent duplicate own message
         if (data.senderId?.toString() === userId?.toString()) {
           return prev;
         }
@@ -110,16 +111,24 @@ const Chat = () => {
     return () => {
       socket.disconnect();
     };
-  }, [userId, targetUserId]);
+  }, [userId, targetUserid]);
 
   // =========================
-  // 🔄 Auto Scroll
+  // 🔄 Controlled Auto Scroll
   // =========================
   useEffect(() => {
-    if (messagesContainerRef.current) {
-      messagesContainerRef.current.scrollTop =
-        messagesContainerRef.current.scrollHeight;
+    if (!messageContainerRef.current) return;
+
+    // First load pe auto scroll nahi karenge
+    if (isInitialLoad.current) {
+      isInitialLoad.current = false;
+      return;
     }
+
+    // Sirf message container ko scroll karenge
+    messageContainerRef.current.scrollTop =
+      messageContainerRef.current.scrollHeight;
+
   }, [messages]);
 
   // =========================
@@ -134,11 +143,10 @@ const Chat = () => {
       time: new Date(),
     };
 
-    // optimistic UI update
     setMessages((prev) => [...prev, messageObj]);
 
     socketRef.current.emit("sendMessage", {
-      targetUserId,
+      targetUserid,
       newMsg,
     });
 
@@ -156,10 +164,12 @@ const Chat = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-black via-neutral-900 to-black text-white">
-      <div className="w-full max-w-2xl bg-neutral-900 rounded-2xl shadow-2xl flex flex-col h-[85vh]">
-        {/* 🔥 Chat Header */}
-        <div className="p-4 border-b border-neutral-700 flex items-center justify-between">
+    <div className="h-[calc(100dvh-3.5rem)] bg-base-200 flex justify-center overflow-hidden">
+
+      <div className="w-full max-w-2xl min-h-0 bg-base-100 border-x border-line flex flex-col h-full overflow-hidden">
+
+        {/* Header */}
+        <div className="p-4 border-b border-line flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-3">
             {targetUser && (
               <img
@@ -177,8 +187,8 @@ const Chat = () => {
               </h2>
 
               <span
-                className={`text-xs ${
-                  isOnline ? "text-green-400" : "text-red-400"
+                className={`inline-flex items-center gap-1.5 text-xs before:size-2 before:rounded-full before:bg-current ${
+                  isOnline ? "text-success" : "text-muted"
                 }`}
               >
                 {isOnline ? "Online" : "Offline"}
@@ -187,29 +197,32 @@ const Chat = () => {
           </div>
         </div>
 
-        {/* 🔥 Messages */}
+        {/* Messages */}
         <div
-          ref={messagesContainerRef}
-          className="flex-1 overflow-y-auto p-4 space-y-4"
+          ref={messageContainerRef}
+          className="flex-1 min-h-0 overflow-y-auto p-4 space-y-4"
         >
           {messages.map((msg, index) => {
-            const isOwn = msg.senderId?.toString() === userId?.toString();
+            const isOwn =
+              msg.senderId?.toString() === userId?.toString();
 
             return (
               <div
                 key={index}
-                className={`flex ${isOwn ? "justify-end" : "justify-start"}`}
+                className={`flex ${
+                  isOwn ? "justify-end" : "justify-start"
+                }`}
               >
                 <div
                   className={`px-4 py-2 rounded-2xl max-w-xs break-words ${
                     isOwn
-                      ? "bg-blue-600 rounded-br-none"
-                      : "bg-neutral-700 rounded-bl-none"
+                      ? "bg-primary text-primary-content rounded-br-[4px]"
+                      : "bg-base-300 text-base-content border border-line rounded-bl-[4px]"
                   }`}
                 >
                   <p>{msg.message}</p>
 
-                  <div className="text-xs text-neutral-300 mt-1 text-right">
+                  <div className="font-mono text-[11px] mt-1 text-right">
                     {msg.time?.toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",
@@ -221,25 +234,26 @@ const Chat = () => {
           })}
         </div>
 
-        {/* 🔥 Input Section */}
-        <div className="p-4 border-t border-neutral-700 flex gap-3">
+        {/* Input */}
+        <div className="p-4 border-t border-line flex gap-3 flex-shrink-0">
           <input
             value={newMsg}
             onChange={(e) => setNewMsg(e.target.value)}
             onKeyDown={handleKeyPress}
-            className="flex-1 p-3 rounded-full bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            placeholder="Type your message..."
+            className="input min-w-0 flex-1 rounded-xl"
+            aria-label="Message" placeholder="Type your message..."
           />
           <button
             onClick={sendMessage}
             disabled={!newMsg.trim()}
-            className={`px-6 rounded-full transition ${
+            aria-label="Send message"
+            className={`btn btn-circle transition ${
               newMsg.trim()
-                ? "bg-blue-600 hover:bg-blue-700"
-                : "bg-gray-600 cursor-not-allowed"
+                ? "btn-primary"
+                : "bg-base-300 cursor-not-allowed"
             }`}
           >
-            Send
+            <SendHorizontal size={18} />
           </button>
         </div>
       </div>

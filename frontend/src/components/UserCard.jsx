@@ -1,125 +1,155 @@
+import { Crown } from "lucide-react";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
-import toast from "react-hot-toast";
 import { useDispatch } from "react-redux";
-import { removeFromFeed } from "../utils/feedSlice";
-import { Crown } from "lucide-react";
+import { removeonefeed } from "../utils/feedSlice";
+import { Link } from "react-router-dom";
 
-const UserCard = ({ user, onRemove, onAction }) => {
+const UserCard = ({ data, onAction }) => {
   const dispatch = useDispatch();
 
-  if (!user) return null;
+  if (!data) return null;
 
   const {
-    _id,
     firstName,
     lastName,
-    age,
-    gender,
-    about,
     photoUrl,
+    about,
     skills = [],
-    memberships,
-  } = user;
+    gender,
+    age,
+    _id,
+    membershipType,
+    matchScore,
+    relationship,
+  } = data;
 
-  // ================= MEMBERSHIP LOGIC =================
-  const isGold = memberships?.Gold?.active;
-  const isSilver = memberships?.Silver?.active;
-
-  // ================= HANDLERS =================
-  const handleButtonClick = async (status, _id) => {
+  const handleRequest = async (status, _id) => {
     try {
       await axios.post(
-        `${BASE_URL}/request/send/${status}/${_id}`,
+        BASE_URL + "/request/send/" + status + "/" + _id,
         {},
-        { withCredentials: true },
+        { withCredentials: true }
       );
-      // ✅ Remove from search page
+
       if (onAction) {
         onAction();
+      } else {
+        dispatch(removeonefeed(_id));
       }
-      // ✅ Remove from local state (for SmartMatches page)
-      if (onRemove) {
-        onRemove(_id);
-      }
-      dispatch(removeFromFeed(_id));
     } catch (err) {
-      toast.error("Something went wrong");
+      console.log(err);
     }
   };
 
+  // 🔥 Dynamic match color
+  const getMatchColor = (score) => {
+    if (score >= 70) return "bg-[#112c24] text-success";
+    if (score >= 40) return "bg-[#302819] text-warning";
+    return "bg-[#321e25] text-error";
+  };
+
   return (
-    <div
-      className={`card w-full max-w-sm sm:w-80 bg-base-200 transition-all duration-300
+    <div className="mx-auto flex w-full min-w-0 max-w-[400px]">
+      <div
+        className={`card panel relative w-full overflow-hidden
         ${
-          isGold
-            ? "border-2 border-yellow-400 shadow-[0_0_25px_rgba(234,179,8,0.7)] hover:shadow-[0_0_35px_rgba(234,179,8,0.9)]"
-            : isSilver
-              ? "border-2 border-gray-300 shadow-[0_0_20px_rgba(209,213,219,0.7)] hover:shadow-[0_0_28px_rgba(209,213,219,0.9)]"
-              : "shadow-xl"
-        }
-      `}
-    >
-      <figure className="h-48 sm:h-56 relative">
-        <img
-          src={photoUrl}
-          alt={`${firstName} ${lastName}`}
-          className="w-full h-full object-cover"
-        />
-
-        {/* 🔥 Membership Badge */}
-        {(isGold || isSilver) && (
-          <div
-            className={`absolute top-3 right-3 flex items-center gap-1.5 px-3 py-1.5 rounded-full font-semibold text-xs sm:text-sm shadow-lg
-            ${
-              isGold
-                ? "bg-gradient-to-r from-yellow-400 to-yellow-600 text-black"
-                : "bg-gradient-to-r from-gray-300 to-gray-400 text-black"
-            }`}
-          >
-            <Crown
-              size={16}
-              fill={isGold ? "#fbbf24" : "#d1d5db"}
-              strokeWidth={0}
-            />
-            <span>{isGold ? "Gold Member" : "Silver Member"}</span>
-          </div>
+          membershipType === "Gold"
+            ? "border-[#D4AF37]"
+            : membershipType === "Silver"
+            ? "border-[#9CA3AF]"
+            : "border border-line"
+        }`}
+      >
+        {/* 🏆 Membership Badge */}
+        {membershipType === "Gold" && (
+          <span className="premium-badge gold"><Crown size={13} /> Gold</span>
         )}
-      </figure>
 
-      <div className="card-body p-4 sm:p-6">
-        <h2 className="card-title text-lg sm:text-xl">
-          {firstName} {lastName}
-          {age && <div className="badge badge-secondary">{age}</div>}
-        </h2>
+        {membershipType === "Silver" && (
+          <span className="premium-badge silver"><Crown size={13} /> Silver</span>
+        )}
 
-        <p className="text-xs sm:text-sm capitalize text-gray-300">{gender}</p>
+        {/* 📸 Image Section */}
+        <figure className="relative aspect-4/5 max-h-[360px]">
+          <img
+            src={photoUrl}
+            alt={`${firstName} ${lastName}`}
+            className="w-full h-full object-cover"
+          />
 
-        <p className="text-sm text-gray-300">{about}</p>
+          {/* 🔥 Match Score Overlay */}
+          {matchScore !== undefined && (
+            <div
+              className={`absolute top-3 left-3 ${getMatchColor(
+                matchScore
+              )} font-mono text-xs font-medium px-4 py-1 rounded-full shadow-xl z-20`}
+            >
+              {matchScore}% Match
+            </div>
+          )}
+          <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-2 bg-linear-to-t from-base-200 via-base-200/80 to-transparent px-5 pb-4 pt-12 text-xl font-semibold">
+            {firstName} {lastName}
+            {age && <div className="font-mono text-sm">{age}</div>}
+          </figcaption>
+        </figure>
 
-        <div className="flex flex-wrap gap-2 pt-4">
-          {Array.isArray(skills) &&
-            skills.map((skill, index) => (
-              <span key={index} className="badge badge-outline">
-                {skill}
-              </span>
-            ))}
-        </div>
+        {/* 📝 Body */}
+        <div className="card-body gap-3 p-5">
+          {gender && (
+            <p className="text-sm capitalize text-muted">{gender}</p>
+          )}
 
-        <div className="card-actions flex flex-col sm:flex-row gap-2 sm:justify-between pt-4">
-          <button
-            className="btn btn-error btn-sm w-full sm:w-auto"
-            onClick={() => handleButtonClick("ignored", _id)}
-          >
-            Ignore
-          </button>
+          {about && <p className="line-clamp-3 text-sm text-muted">{about}</p>}
 
-          <button
-            className="btn btn-primary btn-sm w-full sm:w-auto"
-            onClick={() => handleButtonClick("interested", _id)}
-          >
-            Interested
-          </button>
+          {skills.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-4">
+              {skills.map((skill, index) => (
+                <span key={index} className="skill-chip">
+                  {skill}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* 🔘 Buttons */}
+          <div className="card-actions justify-between pt-4">
+            {(relationship === undefined || relationship === "none") && (
+              <>
+                <button
+                  className="btn btn-outline btn-error flex-1"
+                  onClick={() => handleRequest("ignored", _id)}
+                >
+                  Ignore
+                </button>
+
+                <button
+                  className="btn btn-primary flex-1"
+                  onClick={() => handleRequest("interested", _id)}
+                >
+                  Interested
+                </button>
+              </>
+            )}
+
+            {relationship === "connected" && (
+              <Link to={`/chat/${_id}`} className="btn btn-primary">
+                Message
+              </Link>
+            )}
+
+            {relationship === "sent" && (
+              <button className="btn btn-sm" disabled>
+                Requested
+              </button>
+            )}
+
+            {relationship === "received" && (
+              <p className="text-sm text-muted">
+                Sent you a request
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>

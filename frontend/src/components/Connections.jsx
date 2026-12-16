@@ -1,111 +1,96 @@
+import { Users } from "lucide-react";
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { BASE_URL } from "../utils/constants";
+import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
-import { addConnections } from "../utils/connections";
-import { useNavigate, Link } from "react-router-dom";
-import toast from "react-hot-toast";
+import { addconnections } from "../utils/connectionSlice";
+import { Link } from "react-router-dom";
 
 const Connections = () => {
-  const [loading, setLoading] = useState(true);
-  const connections = useSelector((store) => store.connections);
-  const navigate = useNavigate();
   const dispatch = useDispatch();
+  const userconnection = useSelector((store) => store.connections);
 
-  const fetchConnections = async () => {
+  const [loading, setLoading] = useState(true);
+
+  const myconnections = async () => {
     try {
-      const res = await axios.get(`${BASE_URL}/user/connections`, {
+      const getconnections = await axios.get(BASE_URL + "/user/connections", {
         withCredentials: true,
       });
-      dispatch(addConnections(res?.data?.connections || null));
-      setLoading(false);
+
+      dispatch(addconnections(getconnections?.data?.data || []));
     } catch (err) {
-      navigate("/error");
-      toast.error("Something went wrong");
+      console.log(err);
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchConnections();
+    myconnections();
   }, []);
 
-  if (loading && !connections)
+  if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
-        <span className="loading loading-spinner loading-lg"></span>
-      </div>
+      <div role="status" aria-label="Loading list" className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-6">{[0, 1, 2].map(i => <div key={i} className="skeleton h-24 rounded-[14px]" />)}</div>
     );
-
-  if (!connections)
-    return (
-      <div className="flex justify-center items-center font-bold p-24 text-center min-h-screen">
-        <h4>No Connections</h4>
-      </div>
-    );
+  }
 
   return (
-    <div className="max-w-3xl mx-auto p-4 min-h-screen mb-32 mt-10">
-      <h2 className="text-2xl font-bold mb-6 text-center">Connections</h2>
+    <div className="mx-auto max-w-6xl px-4 py-6 md:px-6 md:py-8">
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div><h1>Connections</h1><p className="mt-1 text-muted">Message the developers in your network.</p></div>
+        <Link to="/groups/new" className="btn btn-sm btn-primary">Create group</Link>
+      </header>
+      <div className="flex flex-col gap-4">
+        {userconnection.length === 0 && (
+          <div className="empty-state dot-grid"><Users /><h2>No connections yet</h2><p className="text-muted">New connections start in your feed.</p></div>
+        )}
 
-      {loading && !connections && (
-        <div className="flex justify-center mt-10">
-          <span className="loading loading-spinner loading-lg"></span>
-        </div>
-      )}
+        {userconnection.map((connection) => (
+          <div
+            key={connection._id}
+            className="panel grid grid-cols-[48px_minmax(0,1fr)] items-start gap-4 p-4 sm:grid-cols-[48px_minmax(0,1fr)_auto]"
+          >
+            <img
+              src={connection.photoUrl}
+              alt="profile"
+              className={`size-12 rounded-full border object-cover ${connection.membershipType === "Gold" ? "border-[#D4AF37]" : connection.membershipType === "Silver" ? "border-[#9CA3AF]" : "border-line"}`}
+            />
+            <div className="flex-1">
+              <h3 className="text-lg font-semibold">
+                {connection.firstName} {connection.lastName}
+              </h3>
 
-      {!loading && !connections && (
-        <div className="flex justify-center items-center font-bold flex-1 text-center mt-32">
-          <h4>No Connections</h4>
-        </div>
-      )}
+              <p className="text-sm text-muted">
+                {connection.age} yrs • {connection.gender}
+              </p>
 
-      {connections && (
-        <div className="space-y-4">
-          {connections.map((connection) => (
-            <div
-              key={connection._id}
-              className="card bg-base-200 shadow-md flex flex-col sm:flex-row"
-            >
-              <figure className="p-4 flex justify-center sm:justify-start flex-shrink-0">
-                <img
-                  src={connection.photoUrl}
-                  alt="profile"
-                  className="w-16 h-16 rounded-full object-cover"
-                />
-              </figure>
-
-              <div className="card-body p-4 text-center sm:text-left">
-                <h3 className="font-semibold text-lg">
-                  {connection.firstName} {connection.lastName}
-                </h3>
-
-                <p className="text-sm opacity-70">{connection.about}</p>
-
-                <div className="flex flex-wrap gap-2 mt-2 justify-center sm:justify-start">
-                  {connection.skills.map((skill, index) => (
-                    <span key={index} className="badge badge-outline">
+              {connection.skills?.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {connection.skills.map((skill, idx) => (
+                    <span key={idx} className="skill-chip">
                       {skill}
                     </span>
                   ))}
                 </div>
-              </div>
+              )}
 
-              <div className="card-actions p-4 justify-center sm:justify-end flex items-center">
-                <Link
-                  to={`/chat/${connection._id}`}
-                  className="btn btn-primary"
-                >
-                  Chat
-                </Link>
-              </div>
-              
+              {connection.about && (
+                <p className="text-sm mt-2 text-muted line-clamp-1">
+                  {connection.about}
+                </p>
+              )}
             </div>
-          ))}
-        </div>
-      )}
+
+            <Link className="btn btn-sm col-start-2 justify-self-start sm:col-start-auto" to={`/chat/${connection._id}`}>
+              Message
+            </Link>
+          </div>
+        ))}
+      </div>
     </div>
   );
-
 };
 
 export default Connections;

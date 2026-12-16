@@ -1,19 +1,18 @@
-import EditProfile from "./EditProfile";
+import Editprofile from "./Editprofile"
 import { useSelector } from "react-redux";
 import AIChatbot from "./AIChatbot";
 
 const Profile = () => {
-  const user = useSelector((store) => store.user);
+  const user=useSelector((store)=>store.user);
   return (
-    user && (
-      <>
-        <div className="flex justify-center px-4 pt-10 pb-40 min-h-screen">
-          <EditProfile user={user} />
-        </div>
-        <AIChatbot />
-      </>
-    )
-  );
-};
+    <>
+    <div className="w-full">
+      <Editprofile user={user}/>
+    </div>
+     <AIChatbot />
+     </>
+  )
+}
 
-export default Profile;
+
+export default Profile

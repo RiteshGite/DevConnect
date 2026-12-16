@@ -1,60 +1,62 @@
-import { useState, useEffect } from "react";
-import { BASE_URL } from "../utils/constants";
-import { useSelector, useDispatch } from "react-redux";
-import { addFeed } from "../utils/feedSlice";
-import { Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { Layers } from "lucide-react";
 import axios from "axios";
-import Shimmer from "./Simmer";
+import { BASE_URL } from "../utils/constants";
+import { useDispatch, useSelector } from "react-redux";
+import { useEffect, useState } from "react";
+import { addfeed } from "../utils/feedSlice";
 import UserCard from "./UserCard";
 
 const Feed = () => {
-  const feed = useSelector((store) => store.feed);
   const dispatch = useDispatch();
+  const feed = useSelector((store) => store.feed);
+  const [loading, setLoading] = useState(false);
 
-  const [loading, setLoading] = useState(true);
-
-  const getFeed = async () => {
+  const getfeed = async () => {
     try {
-      if (feed) return;
-      const res = await axios.get(`${BASE_URL}/feed`, {
-        withCredentials: true,
-      });
-      dispatch(addFeed(res.data?.feed || null));
-      setLoading(false);
+      setLoading(true);
+
+      const userfeed = await axios.get(
+        BASE_URL + "/feed",
+        { withCredentials: true }
+      );
+
+      dispatch(addfeed(userfeed?.data));
+      
     } catch (err) {
-      if (err) {
-        return <Navigate to="/error" />;
-      }
+      console.log(err);
+    } finally {
+      setLoading(false);
     }
   };
+
   useEffect(() => {
-    getFeed();
+    getfeed();   
   }, []);
 
-  if (loading && !feed)
+  if (loading) {
     return (
-      <div className="p-6 sm:p-16 flex justify-center items-center min-h-screen">
-        <Shimmer count={1} />
+      <div className="mx-auto w-full max-w-[432px] px-4 py-6">
+        <div role="status" aria-label="Loading profile" className="panel space-y-4 overflow-hidden pb-5"><div className="skeleton h-[360px]" /><div className="skeleton mx-5 h-5 w-2/3" /><div className="skeleton mx-5 h-12" /></div>
       </div>
     );
+  }
 
-  if (!feed || !feed.length) {
+  if (!feed || feed.length === 0) {
     return (
-      <div className="p-6 sm:p-16 flex flex-col justify-center items-center min-h-screen text-center">
-        <h2 className="font-semibold text-xl sm:text-2xl">
-          No new profiles right now
-        </h2>
-        <p className="text-base-content/60 mt-2">
-          Check back later — we’re constantly adding new developers.
-        </p>
+      <div className="mx-auto w-full max-w-[432px] px-4 py-6 dot-grid empty-state">
+        <Layers />
+        <h2>You’re all caught up</h2>
+        <p className="text-muted">Find developers who share your skills.</p>
+        <Link className="btn btn-primary" to="/smart-matches">Explore smart matches</Link>
       </div>
     );
-
   }
 
   return (
-    <div className="flex justify-center items-center px-4 py-10 sm:py-24 min-h-screen">
-      <UserCard user={feed[0]} />
+    <div className="mx-auto max-w-[432px] px-4 py-6 md:py-8">
+      <header className="mb-5"><h1>Feed</h1><p className="mt-1 text-muted">Discover your next collaborator.</p></header>
+      <div key={feed[0]?._id} className="page-enter shadow-[0_0_60px_rgba(139,108,255,.08)]"><UserCard data={feed[0]} /></div>
     </div>
   );
 };
