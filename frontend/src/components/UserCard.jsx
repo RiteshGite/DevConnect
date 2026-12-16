@@ -24,10 +24,11 @@ const UserCard = ({ data, onAction }) => {
     relationship,
   } = data;
 
-  const handleRequest = async (status, _id) => {
+  const handleRequest = async (status, targetId) => {
+    if (!targetId) return;
     try {
       await axios.post(
-        BASE_URL + "/request/send/" + status + "/" + _id,
+        BASE_URL + "/request/send/" + status + "/" + targetId,
         {},
         { withCredentials: true }
       );
@@ -35,7 +36,7 @@ const UserCard = ({ data, onAction }) => {
       if (onAction) {
         onAction();
       } else {
-        dispatch(removeonefeed(_id));
+        dispatch(removeonefeed(targetId));
       }
     } catch (err) {
       console.log(err);
@@ -114,7 +115,7 @@ const UserCard = ({ data, onAction }) => {
 
           {/* 🔘 Buttons */}
           <div className="card-actions justify-between pt-4">
-            {(relationship === undefined || relationship === "none") && (
+            {(relationship === undefined || relationship === "none") && _id && (
               <>
                 <button
                   className="btn btn-outline btn-error flex-1"

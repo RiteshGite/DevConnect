@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 
 const requestRouter = express.Router();
 
@@ -22,6 +23,10 @@ requestRouter.post(
         return res
           .status(400)
           .json({ message: "Invalid status type: " + status });
+      }
+
+      if (!mongoose.Types.ObjectId.isValid(toUserId)) {
+        return res.status(400).json({ message: "Invalid target user ID" });
       }
 
       // ❌ self-request block
