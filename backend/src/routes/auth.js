@@ -71,7 +71,10 @@ authRouter.post("/login", async (req, res) => {
       });
     }
 
-    const user = await User.findOne({ emailID });
+    const normalizedEmail = emailID.toLowerCase().trim();
+    const user = await User.findOne({
+      $or: [{ emailID: normalizedEmail }, { emailId: normalizedEmail }],
+    });
 
     if (!user) {
       return res.status(401).json({
