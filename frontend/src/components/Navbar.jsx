@@ -1,4 +1,8 @@
-import { Link, useNavigate } from "react-router-dom";
+import ThemeToggle from "./ThemeToggle";
+import MemberAvatar from "./MemberAvatar";
+import AIChatbot from "./AIChatbot";
+import { Brand, LandingLinks } from "./Footer";
+import { Link, useLocation, useMatch, useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
@@ -7,9 +11,10 @@ import { removefeed } from "../utils/feedSlice";
 import { removeconnections } from "../utils/connectionSlice";
 import { removeRequests } from "../utils/requestSlice";
 import toast from "react-hot-toast";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import {
+  Menu,
   Home,
   User,
   Users,
@@ -29,12 +34,9 @@ const Navbar = () => {
   const navigate = useNavigate();
 
   const [mobileSearch, setMobileSearch] = useState(false);
-  const [scrolled, setScrolled] = useState(() => window.scrollY > 8);
-  useEffect(() => {
-    const updateBorder = () => setScrolled(window.scrollY > 8);
-    window.addEventListener("scroll", updateBorder, { passive: true });
-    return () => window.removeEventListener("scroll", updateBorder);
-  }, []);
+  const onHome = useLocation().pathname === "/";
+  const onLogin = useMatch("/login");
+  const [expanded, setExpanded] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -44,7 +46,7 @@ const Navbar = () => {
       dispatch(removeconnections());
       dispatch(removeRequests());
       toast.success("Logged out successfully");
-      navigate("/login");
+      navigate("/login", { replace: true });
     } catch (err) {
       console.error("Logout error:", err);
       toast.error("Logout failed");
@@ -59,34 +61,27 @@ const Navbar = () => {
   };
 
   return (
-    <div className={`navbar fixed inset-x-0 top-0 z-[1000] h-14 min-h-0 border-b bg-[#0A0A0B]/70 px-4 backdrop-blur-xl md:px-6 ${scrolled ? "border-line" : "border-transparent"}`}>
-      {/* Left Logo */}
-      <div className="flex-1">
-        <Link
-          className="flex items-center gap-3 w-fit"
-          to={user ? "/feed" : "/login"}
-        >
-          <div className="avatar">
-            <div className="w-7 rounded-full">
-              <img src="/DevLogo.png" alt="DevConnect" />
-            </div>
-          </div>
-
-          <h2 className="text-xl font-semibold tracking-tight">
-            Dev<span className="text-accent">Connect</span>
-          </h2>
-        </Link>
-      </div>
-
-      {/* Right Side */}
+    <nav aria-label="Main" className={`site-nav ${user ? "signed-in" : ""} ${expanded ? "expanded" : ""}`}>
+      <Brand />
+      {onHome && (
+        <button className="menu-trigger" aria-label="Page navigation" aria-expanded={expanded}
+          onClick={() => { setMobileSearch(false); setExpanded(!expanded); }}><Menu size={21} /></button>
+      )}
+      {onHome && (
+        <div className="nav-links" onClick={() => setExpanded(false)}>
+          <LandingLinks />
+        </div>
+      )}
+      {onHome && <AIChatbot />}
       {user ? (
-        <div className="flex items-center gap-4">
-          <button aria-label="Toggle user search" aria-expanded={mobileSearch} onClick={() => setMobileSearch(!mobileSearch)} className="btn btn-circle btn-ghost md:hidden"><Search size={19} /></button>
+        <div className="account-tools flex items-center gap-3">
+          <ThemeToggle />
+          <button aria-label="Toggle user search" aria-expanded={mobileSearch} onClick={() => { setExpanded(false); setMobileSearch(!mobileSearch); }} className="btn btn-circle btn-ghost md:hidden"><Search size={19} /></button>
           <Link to="/requests" aria-label="Requests" className="btn btn-circle btn-ghost hidden md:flex"><Inbox size={18} /></Link>
           <Link to="/smart-matches" aria-label="Smart matches" className="btn btn-circle btn-ghost hidden md:flex"><Sparkles size={18} /></Link>
           <form
             onSubmit={handleSearch}
-            className={`absolute inset-x-4 top-14 items-center rounded-lg border border-line bg-base-100 px-3 md:inset-x-auto md:left-1/2 md:top-[5px] md:flex md:w-80 md:-translate-x-1/2 ${mobileSearch ? "flex" : "hidden"}`}
+            className={`absolute inset-x-4 top-full items-center rounded-lg border border-line bg-base-100 px-3 md:inset-x-auto md:left-1/2 md:top-1/2 md:-translate-y-1/2 md:flex md:w-64 md:-translate-x-1/2 ${mobileSearch ? "flex" : "hidden"}`}
           >
             <Search size={16} className="mr-2 hidden text-muted md:block" />
             <input
@@ -102,45 +97,16 @@ const Navbar = () => {
           </form>
 
           <div className="dropdown dropdown-end">
-            <div className="flex items-center gap-3">
-              {/* Membership badge */}
-              {user.membershipType === "Gold" && (
-                <Crown
-                  size={16}
-                  className="text-[#D4AF37]"
-                />
-              )}
-
-              {user.membershipType === "Silver" && (
-                <Crown
-                  size={16}
-                  className="text-[#E5E7EB]"
-                />
-              )}
-
-              {/* Avatar */}
-              <div
-                tabIndex={0}
-                role="button"
-                aria-label="Open account menu"
-                className="btn btn-ghost btn-circle avatar"
-              >
-                <div
-                  className={`w-10 rounded-full ring ring-offset-base-200 ring-offset-2 ${
-                    user.membershipType === "Gold"
-                      ? "ring-[#D4AF37]"
-                      : user.membershipType === "Silver"
-                        ? "ring-[#E5E7EB]"
-                        : "ring-line"
-                  }`}
-                >
-                  <img alt="profile" src={user.photoUrl} />
-                </div>
-              </div>
-            </div>
+            <button
+              type="button"
+              aria-label="Open account menu"
+              className="btn btn-ghost btn-circle"
+            >
+              <MemberAvatar user={user} compact />
+            </button>
 
             {/* Dropdown */}
-            <ul className="menu menu-sm dropdown-content mt-3 w-52 rounded-xl bg-base-300 p-2 shadow-xl border border-line">
+            <ul className="menu menu-sm max-h-[70dvh] flex-nowrap overflow-y-auto dropdown-content mt-3 w-52 rounded-xl bg-base-300 p-2 shadow-xl border border-line">
               <li>
                 <Link
                   to="/feed"
@@ -233,8 +199,13 @@ const Navbar = () => {
             </ul>
           </div>
         </div>
-      ) : <Link to="/login" className="btn btn-primary">Login</Link>}
-    </div>
+      ) : !onHome && (
+        <div className="access-links">
+          <ThemeToggle />
+          {!onLogin && <Link to="/login" className="landing-button">Log in</Link>}
+        </div>
+      )}
+    </nav>
   );
 };
 

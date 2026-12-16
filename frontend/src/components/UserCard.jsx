@@ -1,4 +1,4 @@
-import { Crown } from "lucide-react";
+import { tierIcons } from "../utils/tierIcons";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
 import { useDispatch } from "react-redux";
@@ -45,30 +45,21 @@ const UserCard = ({ data, onAction }) => {
 
   // 🔥 Dynamic match color
   const getMatchColor = (score) => {
-    if (score >= 70) return "bg-[#112c24] text-success";
-    if (score >= 40) return "bg-[#302819] text-warning";
-    return "bg-[#321e25] text-error";
+    if (score >= 70) return "bg-success-soft text-success";
+    if (score >= 40) return "bg-warning-soft text-warning";
+    return "bg-error-soft text-error";
   };
+
+  const Icon = tierIcons[membershipType];
 
   return (
     <div className="mx-auto flex w-full min-w-0 max-w-[400px]">
       <div
-        className={`card panel relative w-full overflow-hidden
-        ${
-          membershipType === "Gold"
-            ? "border-[#D4AF37]"
-            : membershipType === "Silver"
-            ? "border-[#9CA3AF]"
-            : "border border-line"
-        }`}
+        className="card panel profile-card relative w-full overflow-hidden"
+        data-tier={membershipType}
       >
-        {/* 🏆 Membership Badge */}
-        {membershipType === "Gold" && (
-          <span className="premium-badge gold"><Crown size={13} /> Gold</span>
-        )}
-
-        {membershipType === "Silver" && (
-          <span className="premium-badge silver"><Crown size={13} /> Silver</span>
+        {Icon && (
+          <span className="premium-badge"><Icon size={16} /> {membershipType}</span>
         )}
 
         {/* 📸 Image Section */}
@@ -89,7 +80,7 @@ const UserCard = ({ data, onAction }) => {
               {matchScore}% Match
             </div>
           )}
-          <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-2 bg-linear-to-t from-base-200 via-base-200/80 to-transparent px-5 pb-4 pt-12 text-xl font-semibold">
+          <figcaption className="absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-2 bg-base-100/95 px-5 py-3 text-xl font-semibold">
             {firstName} {lastName}
             {age && <div className="font-mono text-sm">{age}</div>}
           </figcaption>

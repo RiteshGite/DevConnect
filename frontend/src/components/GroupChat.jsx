@@ -177,7 +177,7 @@ function GroupConversation({ groupId }) {
   }
 
   return (
-    <div className="flex h-[calc(100dvh-3.5rem)] justify-center overflow-hidden bg-base-200">
+    <div className="flex h-[calc(100dvh-var(--header-space))] justify-center overflow-hidden bg-base-200">
       <section className="flex h-full w-full max-w-2xl flex-col min-h-0 overflow-hidden border-x border-line bg-base-100">
         <header className="border-b border-line">
           <button type="button" disabled={!group || !userId} aria-haspopup="dialog" aria-expanded={membersOpen}

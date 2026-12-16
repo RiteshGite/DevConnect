@@ -164,7 +164,7 @@ const Chat = () => {
   }
 
   return (
-    <div className="h-[calc(100dvh-3.5rem)] bg-base-200 flex justify-center overflow-hidden">
+    <div className="h-[calc(100dvh-var(--header-space))] bg-base-200 flex justify-center overflow-hidden">
 
       <div className="w-full max-w-2xl min-h-0 bg-base-100 border-x border-line flex flex-col h-full overflow-hidden">
 

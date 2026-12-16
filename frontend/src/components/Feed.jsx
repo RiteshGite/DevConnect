@@ -44,7 +44,7 @@ const Feed = () => {
 
   if (!feed || feed.length === 0) {
     return (
-      <div className="mx-auto w-full max-w-[432px] px-4 py-6 dot-grid empty-state">
+      <div className="mx-auto w-full max-w-[432px] px-4 py-6 empty-state">
         <Layers />
         <h2>You’re all caught up</h2>
         <p className="text-muted">Find developers who share your skills.</p>
@@ -56,7 +56,7 @@ const Feed = () => {
   return (
     <div className="mx-auto max-w-[432px] px-4 py-6 md:py-8">
       <header className="mb-5"><h1>Feed</h1><p className="mt-1 text-muted">Discover your next collaborator.</p></header>
-      <div key={feed[0]?._id} className="page-enter shadow-[0_0_60px_rgba(139,108,255,.08)]"><UserCard data={feed[0]} /></div>
+      <div key={feed[0]?._id} className="page-enter"><UserCard data={feed[0]} /></div>
     </div>
   );
 };

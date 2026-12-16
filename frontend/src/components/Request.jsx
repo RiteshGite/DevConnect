@@ -1,3 +1,4 @@
+import MemberAvatar from "./MemberAvatar";
 import { Users } from "lucide-react";
 import axios from "axios";
 import { BASE_URL } from "../utils/constants";
@@ -21,7 +22,7 @@ const Request = () => {
       );
 
       dispatch(removeoneRequest(_id));
-    } catch (err) {
+    } catch {
       toast.error("Something went wrong");
     }
   };
@@ -62,7 +63,7 @@ const Request = () => {
       <div className="flex flex-col gap-4 ">
 
         {requests.length === 0 && (
-          <div className="empty-state dot-grid"><Users /><h2>No pending requests</h2><p className="text-muted">New connections start in your feed.</p></div>
+          <div className="empty-state"><Users /><h2>No pending requests</h2><p className="text-muted">New connections start in your feed.</p></div>
         )}
 
         {requests.map((user) => (
@@ -70,11 +71,7 @@ const Request = () => {
             key={user._id}
             className="panel grid grid-cols-[48px_minmax(0,1fr)] items-start gap-4 p-4 sm:grid-cols-[48px_minmax(0,1fr)_auto]"
           >
-            <img
-              src={user.photoUrl}
-              alt="profile"
-              className={`size-12 rounded-full border object-cover ${user.membershipType === "Gold" ? "border-[#D4AF37]" : user.membershipType === "Silver" ? "border-[#9CA3AF]" : "border-line"}`}
-            />
+            <MemberAvatar user={user} />
 
             <div className="flex-1">
               <h2 className="text-lg font-semibold">

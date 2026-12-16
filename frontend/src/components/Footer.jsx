@@ -1,14 +1,37 @@
-import { FaGithub, FaLinkedin } from "react-icons/fa";
+import ThemeToggle from "./ThemeToggle";
+import { Link } from "react-router-dom";
+import { useSelector } from "react-redux";
 
-const Footer = () => (
-  <footer className="border-t border-line bg-base-100">
-    <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4 text-sm text-muted md:px-6">
-      <img src="/DevLogo.png" alt="DevConnect" className="size-7 rounded-full" />
-      <p className="mr-auto">© {new Date().getFullYear()} DevConnect</p>
-      <a href="mailto:riteshgite2005@gmail.com" className="hover:text-accent">riteshgite2005@gmail.com</a>
-      <a aria-label="GitHub" href="https://github.com/RiteshGite" target="_blank" rel="noreferrer" className="btn btn-circle btn-ghost"><FaGithub size={18} /></a>
-      <a aria-label="LinkedIn" href="https://www.linkedin.com/in/ritesh-gite/" target="_blank" rel="noreferrer" className="btn btn-circle btn-ghost"><FaLinkedin size={18} /></a>
-    </div>
-  </footer>
-);
-export default Footer;
+export function Brand() {
+  const user = useSelector(state => state.user);
+  return <Link className="brand" to={user ? "/feed" : "/"}><img src="/devconnect.svg" alt="" />DevConnect</Link>;
+}
+
+export function LandingLinks() {
+  const user = useSelector(state => state.user);
+  return (
+    <>
+      <div className="section-links">
+        <a href="#how-it-works">How it works</a>
+        <a href="#smart-matches">Smart Matches</a>
+      </div>
+      {!user && <div className="access-links">
+        <ThemeToggle />
+        <Link className="landing-button secondary" to="/login">Log in</Link>
+        <Link className="landing-button" to="/login">Get started</Link>
+      </div>}
+    </>
+  );
+}
+
+export default function Footer() {
+  return (
+    <footer className="site-footer">
+      <svg className="footer-wordmark" viewBox="0 0 1000 150" aria-hidden="true">
+        <text x="500" y="140" textAnchor="middle" textLength="982" lengthAdjust="spacingAndGlyphs">
+          DevConnect
+        </text>
+      </svg>
+    </footer>
+  );
+}

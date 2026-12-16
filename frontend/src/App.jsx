@@ -28,7 +28,7 @@ import MyBoard from "./components/MyBoard";
 function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <Toaster position="top-center" reverseOrder={false} toastOptions={{ style: { background: "#1A1A1F", color: "#EDEDEF", border: "1px solid #26262C", borderRadius: 12 } }} />
+      <Toaster position="top-center" reverseOrder={false} toastOptions={{ style: { background: "var(--color-base-100)", color: "var(--color-base-content)", border: "1px solid var(--color-line)", borderRadius: 12 } }} />
 
       <Routes>
         <Route path="/" element={<Layout />}>

@@ -72,7 +72,7 @@ const SearchResults = ({ query }) => {
       {error && <p className="text-error">{error}</p>}
 
       {!loading && !error && results.length === 0 && (
-        <div className="empty-state dot-grid"><UserSearch /><h2>No users found</h2><p className="text-muted">Try another name.</p></div>
+        <div className="empty-state"><UserSearch /><h2>No users found</h2><p className="text-muted">Try another name.</p></div>
       )}
 
       <div className="results-list grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

@@ -10,7 +10,7 @@ const AIChatbot = () => {
   const [messages, setMessages] = useState([
     {
       from: "ai",
-      text: "Hi 👋 I'm DevConnect AI. Ask me anything about DevConnect!",
+      text: "Hi, I'm DevConnect AI. Ask me anything about DevConnect!",
     },
   ]);
   const [loading, setLoading] = useState(false);
@@ -62,11 +62,11 @@ const AIChatbot = () => {
   return (
     <>
       {/* Floating Button */}
-      <div className="fixed bottom-20 md:bottom-6 right-6 z-50">
+      <div className="assistant-launcher fixed bottom-4 md:bottom-6 right-4 z-50">
         <button
           onClick={() => setOpen(!open)}
-          className="btn btn-primary btn-circle size-12 shadow-lg"
-          aria-label="Toggle AI Chat"
+          className="btn btn-primary btn-circle size-12 shadow-lg border-2 border-base-100"
+          aria-label="Toggle AI Chat" aria-expanded={open}
         >
           {open ? <X size={20} /> : <Sparkles size={20} />}
         </button>
@@ -74,14 +74,14 @@ const AIChatbot = () => {
 
       {/* Chat Window */}
       {open && (
-        <div className="panel fixed bottom-36 right-4 z-50 flex h-[min(500px,calc(100dvh-13rem))] w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[20px] md:bottom-20 md:right-6">
+        <div className="assistant-window panel fixed bottom-20 right-4 z-50 flex h-[min(500px,calc(100dvh-13rem))] w-80 max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[20px] md:right-6">
           {/* Header */}
-          <div className="p-4 border-b border-line bg-base-300">
+          <div className="p-4 border-b border-line bg-primary text-primary-content">
             <div className="flex items-center gap-2">
-              <div className="size-2 bg-success rounded-full"></div>
-              <h3 className="font-semibold text-base-content">DevConnect AI</h3>
+              <div className="size-2 bg-secondary rounded-full"></div>
+              <h3 className="font-semibold text-primary-content">DevConnect AI</h3>
             </div>
-            <p className="text-xs text-muted mt-1">
+            <p className="text-xs text-primary-content mt-1">
               Your DevConnect Assistant
             </p>
           </div>

@@ -29,9 +29,9 @@ export default function Groups() {
           <div role="status" aria-label="Loading groups" className="py-8 text-center">
             <div role="status" aria-label="Loading list" className="mx-auto grid w-full max-w-6xl gap-4 px-4 py-6">{[0, 1, 2].map(i => <div key={i} className="skeleton h-24 rounded-[14px]" />)}</div>
           </div>
-        ) : groups.length === 0 ? <div className="empty-state dot-grid"><Users /><h2>No groups yet</h2><p className="text-muted">Create a group to chat with your connections.</p></div> : (
+        ) : groups.length === 0 ? <div className="empty-state"><Users /><h2>No groups yet</h2><p className="text-muted">Create a group to chat with your connections.</p></div> : (
           groups.map(group => (
-            <Link key={group._id} to={`/groups/${group._id}`} className="panel block p-4 hover:border-[#3A3A45]">
+            <Link key={group._id} to={`/groups/${group._id}`} className="panel block p-4 hover:border-accent">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="grid size-10 place-items-center rounded-full bg-base-300 font-mono text-accent">{group.name?.[0]}</span>
                 <h2 className="mr-auto min-w-0 break-words text-lg font-semibold">{group.name}</h2>

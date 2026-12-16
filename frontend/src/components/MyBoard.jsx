@@ -97,7 +97,7 @@ export default function MyBoard() {
           ) : posts === null ? (
             <Loading />
           ) : posts.length === 0 ? (
-            <div className="card panel dot-grid empty-state">
+            <div className="card panel empty-state">
               <p className="text-muted">You have not created any posts yet</p>
               <Link to="/board/new" className="btn btn-primary btn-sm mx-auto mt-4">Create your first post</Link>
             </div>
@@ -137,7 +137,7 @@ export default function MyBoard() {
         ) : applications === null ? (
           <Loading />
         ) : applications.length === 0 ? (
-          <div className="card panel dot-grid empty-state">
+          <div className="card panel empty-state">
             <p className="text-muted">You have not applied to any posts yet</p>
             <Link to="/board" className="btn btn-primary btn-sm mx-auto mt-4">Browse the board</Link>
           </div>

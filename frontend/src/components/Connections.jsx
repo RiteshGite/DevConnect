@@ -1,3 +1,4 @@
+import MemberAvatar from "./MemberAvatar";
 import { Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BASE_URL } from "../utils/constants";
@@ -44,7 +45,7 @@ const Connections = () => {
       </header>
       <div className="flex flex-col gap-4">
         {userconnection.length === 0 && (
-          <div className="empty-state dot-grid"><Users /><h2>No connections yet</h2><p className="text-muted">New connections start in your feed.</p></div>
+          <div className="empty-state"><Users /><h2>No connections yet</h2><p className="text-muted">New connections start in your feed.</p></div>
         )}
 
         {userconnection.map((connection) => (
@@ -52,11 +53,7 @@ const Connections = () => {
             key={connection._id}
             className="panel grid grid-cols-[48px_minmax(0,1fr)] items-start gap-4 p-4 sm:grid-cols-[48px_minmax(0,1fr)_auto]"
           >
-            <img
-              src={connection.photoUrl}
-              alt="profile"
-              className={`size-12 rounded-full border object-cover ${connection.membershipType === "Gold" ? "border-[#D4AF37]" : connection.membershipType === "Silver" ? "border-[#9CA3AF]" : "border-line"}`}
-            />
+            <MemberAvatar user={connection} />
             <div className="flex-1">
               <h3 className="text-lg font-semibold">
                 {connection.firstName} {connection.lastName}

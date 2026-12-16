@@ -14,11 +14,11 @@ const Error = () => {
   };
 
   return (
-    <div className="min-h-[calc(100dvh-3.5rem)] dot-grid flex items-center justify-center px-4">
+    <div className="min-h-[calc(100dvh-var(--header-space))] flex items-center justify-center px-4">
       <div className="panel max-w-md p-6 text-center">
         <img
-          src="/shark.jpg"
-          alt="Unexpected error"
+          src="/shark.avif"
+          alt=""
           className="mx-auto mb-6 w-full max-w-[280px] rounded-2xl"
         />
 

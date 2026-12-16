@@ -15,7 +15,7 @@ async function askGemini(userMessage) {
         }
 
         const model = genAI.getGenerativeModel({
-            model: "gemini-2.5-flash", // ✅ UPDATED TO WORKING MODEL
+            model: "gemini-3.5-flash-lite", // ✅ UPDATED TO WORKING MODEL
         });
 
         const prompt = `${GEMINI_PROMPT}

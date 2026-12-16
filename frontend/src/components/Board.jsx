@@ -156,11 +156,11 @@ export default function Board() {
             <button type="button" className="btn btn-primary btn-sm mx-auto mt-4" onClick={retry}>Retry</button>
           </div>
         ) : !hasResults ? (
-          <div className="empty-state dot-grid"><ClipboardList /><h2>No posts found</h2><p className="text-muted">Try a different skill or post type.</p></div>
+          <div className="empty-state"><ClipboardList /><h2>No posts found</h2><p className="text-muted">Try a different skill or post type.</p></div>
         ) : (
           <div className="space-y-4">
             {posts.map(post => (
-                <Link key={post._id} to={`/board/${post._id}`} className="panel block p-5 transition-transform hover:-translate-y-px hover:border-[#3A3A45]">
+                <Link key={post._id} to={`/board/${post._id}`} className="panel block p-5 transition-transform hover:-translate-y-px hover:border-accent">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="skill-chip">{typeLabel(post.type)}</span>
                     {post.myApplicationStatus && (

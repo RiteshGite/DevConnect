@@ -5,7 +5,7 @@ const PaymentFailed = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-[calc(100dvh-3.5rem)] flex items-center justify-center px-4 py-6">
+    <div className="min-h-[calc(100dvh-var(--header-space))] flex items-center justify-center px-4 py-6">
       
       <div className="panel max-w-[420px] w-full text-center p-6">
         

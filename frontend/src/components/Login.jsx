@@ -71,13 +71,13 @@ const Login = () => {
 
 
   return (
-    <div className="min-h-[calc(100dvh-3.5rem)] flex items-center justify-center gap-12 px-4 py-8 md:px-6">
-      <aside className="hero-glow hidden min-h-96 w-full max-w-sm flex-col justify-end rounded-[20px] border border-line p-8 md:flex">
+    <div className="min-h-[calc(100dvh-var(--header-space))] flex items-center justify-center gap-12 px-4 py-8 md:px-6">
+      <aside className="bg-base-300 hidden min-h-96 w-full max-w-sm flex-col justify-end rounded-[20px] border border-line p-8 md:flex">
         <div aria-hidden="true" className="brand-network">
           <div className="brand-node"><Code2 size={20} /></div>
           <div className="brand-node"><GitBranch size={20} /></div>
           <div className="brand-node"><Braces size={20} /></div>
-          <img src="/DevLogo.png" alt="" className="relative size-14 rounded-full border border-line" />
+          <img src="/devconnect.svg" alt="" className="relative size-14 rounded-full border border-line" />
         </div>
         <h1>Dev<span className="text-accent">Connect</span></h1>
         <p className="mt-3 text-muted">Find developers who share your stack. Build something together.</p>

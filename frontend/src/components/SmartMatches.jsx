@@ -60,7 +60,7 @@ const SmartMatches = () => {
 
       {/* ❌ No Matches State */}
       {!loading && matches.length === 0 && (
-        <div className="empty-state dot-grid">
+        <div className="empty-state">
           <UserSearch />
           <h2 className="text-2xl font-semibold text-muted">
             No Smart Matches Found

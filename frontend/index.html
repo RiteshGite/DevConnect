@@ -3,11 +3,18 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="theme-color" content="#0A0A0B" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet" />
-
+  <meta name="theme-color" content="#faf8f2" />
+  <script>
+    // Apply the saved palette before the first paint, even on a direct route.
+    (() => {
+      let mode;
+      try { mode = localStorage.getItem("devconnect-theme"); } catch { /* Storage disabled */ }
+      if (mode !== "dark" && mode !== "light") {
+        mode = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.mode = mode;
+    })();
+  </script>
   <title>DevConnect – Connect Developers, Build Together</title>
 
   <meta name="description"
@@ -20,7 +27,7 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <link rel="icon" type="image/png" href="/DevLogo.png" />
+  <link rel="icon" type="image/svg+xml" href="/devconnect.svg" />
 </head>
 
 <body>

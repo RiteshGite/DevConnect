@@ -1,51 +1,60 @@
-// import { Outlet } from "react-router-dom"
-import { Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import BottomTabBar from "./BottomTabBar";
 import Navbar from "./Navbar";
 import Footer from "./Footer";
 import axios from "axios";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { BASE_URL } from "../utils/constants";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { addUser } from "../utils/userSlice";
-import { useSelector } from "react-redux";
+
 
 const Layout = () => {
   const dispatch = useDispatch();
-  
-  const userdata=useSelector((store)=>store.user);
-
-  const fetchuser = async () => {
-    try {
-      const user = await axios.get(BASE_URL + "/profile/view", {
-        withCredentials: true,
-      });
-
-      dispatch(addUser(user.data));
-    } 
-    catch (err) {
-      console.log(err)
-    }
-  };
+  const user = useSelector((store) => store.user);
+  const [checkingSession, setCheckingSession] = useState(!user);
 
   useEffect(() => {
+    if (!checkingSession || user) return;
+    let active = true;
 
-    if(!userdata)//if data of loggedInUser not present in the reduxstore then call only
-    {
-      fetchuser();//api calling everytime if not used condition
-    } 
-    
-  }, []);
+    async function restoreSession() {
+      try {
+        const { data } = await axios.get(BASE_URL + "/profile/view", {
+          withCredentials: true,
+        });
+        if (active && data) dispatch(addUser(data));
+      } catch (error) {
+        if (error.response?.status !== 401) console.error(error.message);
+      } finally {
+        if (active) setCheckingSession(false);
+      }
+    }
+
+    restoreSession();
+    return () => { active = false; };
+  }, [checkingSession, dispatch, user]);
 
   const { pathname } = useLocation();
   const path = pathname.replace(/\/+$/, "");
+  if (path === "") {
+    if (user) return <Navigate to="/feed" replace />;
+    if (checkingSession) {
+      return (
+        <div className="min-h-dvh grid place-items-center">
+          <span role="status" aria-label="Checking session" className="loading loading-spinner text-primary" />
+        </div>
+      );
+    }
+  }
+
   const isChat = path.startsWith("/chat/") || (/^\/groups\/[^/]+$/.test(path) && path !== "/groups/new");
-  const showTabs = userdata && !isChat && path !== "/login";
+  const showTabs = user && !isChat && path !== "/login";
 
   return (
-    <div className={`min-h-dvh bg-base-200 ${showTabs && pathname === "/" ? "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}>
+    <div className="min-h-dvh bg-base-200">
       <Navbar />
-      <main className={`pt-14 ${showTabs && pathname !== "/" ? "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}>
+      <main className={`pt-(--header-space) ${showTabs ? "pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0" : ""}`}>
         <Outlet />
       </main>
       {pathname === "/" && <Footer />}

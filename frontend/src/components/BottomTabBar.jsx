@@ -12,7 +12,7 @@ const tabs = [
 export default function BottomTabBar() {
   const { pathname } = useLocation();
   return (
-    <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-[#0A0A0B]/70 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
+    <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-50 border-t border-line bg-base-100/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
       <div className="grid h-16 grid-cols-5">
         {tabs.map(([href, label, icon]) => {
           const active = pathname === href || (href !== "/feed" && pathname.startsWith(href + "/"));
