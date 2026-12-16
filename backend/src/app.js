@@ -1,67 +1,81 @@
-require('dotenv').config()
+require("dotenv").config();
 
-const express = require("express");
-const http = require("http");
-const cookieParser = require("cookie-parser");
-
-const { connectDb } = require("./config/db");
-const errorHandler = require("./middlewares/errorHandler");
-const initializeSocket = require("./utils/socket");
-
-const authRouter = require("./router/auth");
-const profileRouter = require("./router/profile");
-const requestRouter = require("./router/request");
-const userRouter = require("./router/user");
-const paymentRouter = require("./router/payment");
-const paymentWebhookHandler = require("./router/paymentWebhookHandler");
-const chatRouter = require("./router/chat");
-const aiRouter = require("./router/ai");
+express = require("express");
 
 const cors = require("cors");
 
-const app = express();
+const cookieParser = require("cookie-parser");
+
+const { connectDB } = require("./config/database");
+
+const paymentWebhookHandler = require("./routes/paymentWebhookHandler");
+
+const initiallizeSocket = require("./utils/socket");
+
+const http = require("http");
+
+app = express(); 
 
 const allowedOrigins = [
-    "http://localhost:5173",
-    "https://dev-tinder-neon-pi.vercel.app",
-    "http://35.171.47.132",
-    "http://developerstinder.duckdns.org"
-]
+  process.env.FRONTEND_URL,
+  "http://localhost:5173",
+  "https://dev-tinder-neon-pi.vercel.app",
+  "http://35.171.47.132",
+  "http://developerstinder.duckdns.org",
+].filter(Boolean);
 
-app.use(cors({
+app.use(
+  cors({
     origin: allowedOrigins,
     credentials: true,
-}));
-
-app.post(
-    "/payment/webhook",
-    express.raw({ type: "application/json" }),
-    paymentWebhookHandler
+  }),
 );
 
-app.use(cookieParser());
-app.use(express.json());
+app.post(
+  "/payment/webhook",
+  express.raw({ type: "application/json" }),
+  paymentWebhookHandler,
+);
+
+app.use(cookieParser()); //helps to read the cookie
+
+app.use(express.json()); //inbuild middleware of express to read data in the body
+
+const authRouter = require("./routes/auth");
+const profileRouter = require("./routes/profile");
+const requestRouter = require("./routes/request");
+const userRouter = require("./routes/user");
+const paymentRouter = require("./routes/payment");
+const chatRouter=require("./routes/chat");
+const groupRouter = require("./routes/group");
+const postRouter = require("./routes/post");
+const aiRouter = require("./routes/ai");
+
 
 app.use("/", authRouter);
 app.use("/", profileRouter);
 app.use("/", requestRouter);
 app.use("/", userRouter);
 app.use("/", paymentRouter);
-app.use("/", chatRouter);
+app.use("/",chatRouter);
 app.use("/", aiRouter);
-
-app.use(errorHandler);
-
-const PORT = process.env.PORT || "7777";
+app.use("/", groupRouter);
+app.use("/", postRouter);
 
 const server = http.createServer(app);
 
-initializeSocket(server);
+app.set("io", initiallizeSocket(server));
 
-connectDb() 
-    .then(() => {
-        server.listen(PORT, () => {
-            console.log(`Server is listening on port ${PORT}`);
-        });
-    })
-    .catch((err) => { });
+const PORT = process.env.PORT || 7777;
+connectDB()
+  .then(() => {
+    console.log("Database connection estabilished....");
+    server.listen(PORT, () => {
+      console.log(
+        "server is listening on port " + PORT + "........",
+      );
+    });
+  })
+  .catch((err) => {
+    console.error("Database cannot be connected");
+  });

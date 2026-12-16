@@ -29,6 +29,7 @@ aiRouter.post("/ai/chat", async (req, res) => {
         const reply = await askGemini(message);
 
         res.json({ reply });
+
     } catch (err) {
         console.error("AI Chat Error:", err);
         res.status(500).json({
