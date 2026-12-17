@@ -1,777 +1,157 @@
-# 🎨 DevConnect - Frontend Documentation
+<p align="center"><img src="public/devconnect.svg" width="56" alt=""></p>
 
-A modern, responsive React-based frontend for the DevConnect developer networking platform. Built with cutting-edge technologies for seamless user experience and real-time interactions.
+# DevConnect · Frontend
 
----
+**Find people by skill, recruit a team, and keep the conversation going.** This is the React application users see. The [backend guide](../backend/README.md) explains what the server stores and enforces. The [deployment guide](../deployment.md) puts both halves behind one HTTPS domain.
 
-## 📋 Table of Contents
+[Run locally](#run-locally) · [Architecture](#architecture) · [Screen map](#screen-map) · [Feature walkthroughs](#feature-walkthroughs) · [Design system](#design-system) · [Verification](#verification)
 
-- [Overview](#-overview)
-- [Tech Stack](#-tech-stack)
-- [Key Features](#-key-features)
-- [Project Structure](#-project-structure)
-- [Installation & Setup](#-installation--setup)
-- [Environment Variables](#-environment-variables)
-- [Component Documentation](#-component-documentation)
-- [State Management](#-state-management)
-- [Routing Structure](#-routing-structure)
-- [Socket.IO Integration](#-socketio-integration)
-- [Styling Guide](#-styling-guide)
-- [Author](#-author)
+<p align="center"><img src="public/dev-station.webp" width="380" alt="DevConnect’s floating computer and astronaut cat"></p>
 
----
+## Run locally
 
-## 🎯 Overview
+Use Node.js 24 and npm. Start the [API](../backend/README.md#run-locally) first. In a second terminal, from the repository root, run the following.
 
-**DevConnect Frontend** is a feature-rich, responsive web application that enables developers to connect, collaborate, and grow together. The frontend provides an intuitive interface for browsing developer profiles, real-time chatting, smart matching, and membership management
-
----
-
-## 🛠️ Tech Stack
-
-| Technology | Purpose | Version |
-|------------|---------|---------|
-| **React** | UI Framework | 18.3+ |
-| **Vite** | Build Tool & Dev Server | 5.0+ |
-| **React Router DOM** | Client-side Routing | 6.0+ |
-| **Redux Toolkit** | State Management | 2.0+ |
-| **Axios** | HTTP Client | 1.6+ |
-| **Socket.IO Client** | Real-time Communication | 4.6+ |
-| **Tailwind CSS** | Utility-first Styling | 3.4+ |
-| **DaisyUI** | Component Library | 4.0+ |
-| **Lucide React** | Icon Library | Latest |
-| **React Hot Toast** | Toast Notifications | 2.4+ |
-
----
-
-## ✨ Key Features
-
-### **🔐 Authentication & User Management**
-- ✅ Secure login and registration
-- ✅ Protected routes with automatic redirects
-- ✅ Profile creation and editing with live preview
-- ✅ Password visibility toggle
-- ✅ Form validation with error handling
-
-### **👥 Developer Discovery**
-- ✅ Smart feed with membership-based priority (Gold → Silver → Normal)
-- ✅ Skill-based smart matching with Jaccard similarity
-- ✅ Advanced search with pagination
-- ✅ Swipe-style user cards (Interested/Ignore)
-- ✅ Real-time feed updates
-
-### **🤝 Connection Management**
-- ✅ Send and receive connection requests
-- ✅ Accept/reject requests with instant UI updates
-- ✅ View all accepted connections
-- ✅ Navigate to chat from connections
-
-### **💬 Real-time Chat**
-- ✅ Socket.IO-powered instant messaging
-- ✅ Multi-tab online status indicators
-- ✅ Message history persistence
-- ✅ Auto-scroll to latest messages
-- ✅ Typing indicators with optimistic UI
-
-### **💳 Membership System**
-- ✅ Silver & Gold membership plans
-- ✅ Stripe checkout integration
-- ✅ Visual membership badges (Crown icons)
-- ✅ Days remaining countdown
-- ✅ Stackable membership extensions
-- ✅ Success/failure payment pages
-
-### **🤖 AI Assistant**
-- ✅ Floating AI chatbot powered by Google Gemini
-- ✅ Context-aware responses about DevConnect
-- ✅ Character limit enforcement (300 chars)
-- ✅ Smooth animations and transitions
-
-### **📱 Responsive Design**
-- ✅ Mobile-first approach
-- ✅ Tablet and desktop optimized
-- ✅ Touch-friendly UI elements
-- ✅ Adaptive layouts with Tailwind CSS
-
----
-
-## 📂 Project Structure
-
-```
-frontend/
-├── 📁 public/
-│   ├── DevLogo.png               # App logo
-│   └── shark.avif                # Error page image
-│
-├── 📁 src/
-│   ├── 📁 components/
-│   │   ├── AIChatbot.jsx         # AI assistant floating chat
-│   │   ├── Body.jsx              # Root layout wrapper
-│   │   ├── Chat.jsx              # Real-time chat interface
-│   │   ├── Connections.jsx       # Accepted connections list
-│   │   ├── EditProfile.jsx       # Profile editing form
-│   │   ├── Error.jsx             # Error page
-│   │   ├── Feed.jsx              # Main user feed
-│   │   ├── Footer.jsx            # Footer component
-│   │   ├── Landing.jsx           # Landing/home page
-│   │   ├── Login.jsx             # Login/signup page
-│   │   ├── Membership.jsx        # Membership plans page
-│   │   ├── Navbar.jsx            # Navigation bar
-│   │   ├── PaymentFail.jsx       # Payment failure page
-│   │   ├── PaymentSuccess.jsx    # Payment success page
-│   │   ├── Profile.jsx           # User profile view
-│   │   ├── Requests.jsx          # Connection requests page
-│   │   ├── Search.jsx            # User search results
-│   │   ├── Shimmer.jsx           # Loading skeleton
-│   │   ├── SmartMatches.jsx      # Skill-based matches
-│   │   └── UserCard.jsx          # Reusable user card
-│   │
-│   ├── 📁 utils/
-│   │   ├── appStore.js           # Redux store configuration
-│   │   ├── connections.js        # Connections Redux slice
-│   │   ├── constants.js          # App constants (BASE_URL)
-│   │   ├── feedSlice.js          # Feed Redux slice
-│   │   ├── requests.js           # Requests Redux slice
-│   │   ├── socket.js             # Socket.IO connection
-│   │   └── userSlice.js          # User Redux slice
-│   │
-│   ├── App.jsx                   # Main app component
-│   ├── main.jsx                  # React entry point
-│   └── index.css                 # Global styles
-│
-├── .env                          # Environment variables
-├── .gitignore                    # Git ignore file
-├── index.html                    # HTML template
-├── package.json                  # Dependencies
-├── tailwind.config.js            # Tailwind configuration
-├── vite.config.js                # Vite configuration
-└── README.md                     # Documentation
-```
-
----
-
-## 🚀 Installation & Setup
-
-### **Prerequisites**
-- Node.js (v18 or higher)
-- npm or yarn
-- Backend server running (see Backend README)
-
-### **Step 1: Clone Repository**
 ```bash
-git clone <repository-url>
 cd frontend
+npm ci
+# On a fresh clone only. If the file exists, edit its URL instead.
+test -f .env || printf '%s\n' 'VITE_BACKEND_URL=http://localhost:7777' > .env
+npm run dev -- --port 5173 --strictPort
 ```
 
-### **Step 2: Install Dependencies**
-```bash
-npm install
+Open [localhost:5173](http://localhost:5173). Use `localhost` consistently. The [socket helper](src/utils/socket.js) takes a different path for other hostnames, including `127.0.0.1`. Use two browser profiles to test a conversation. Tabs in the same browser profile normally share login cookies.
+
+| Command inside `frontend/` | What it does |
+| --- | --- |
+| `npm ci` | Installs the exact dependency tree from this directory’s lockfile. It replaces the installed dependencies. |
+| `npm run dev` | Starts Vite with hot updates while editing. |
+| `npm run lint` | Runs ESLint, a static checker. Review its output separately from build results. |
+| `npm run build` | Bundles browser code and copies public assets into `dist/`. |
+| `npm run preview` | Serves the build locally. It supplies neither the API nor the production reverse proxy. |
+
+> [!IMPORTANT]
+> [Vite](https://vite.dev/guide/env-and-mode) embeds `VITE_*` values into the browser bundle. Keep all secrets in the backend. Restart Vite after changing local environment files. Rebuild and publish `dist/` after changing production values. This repository has separate frontend and backend installs.
+
+## Architecture
+
+A **single-page application** loads one HTML shell. React Router swaps screens as the URL changes. On a full refresh the web server must return the same HTML shell, even for a URL such as `/board/my`.
+
+```mermaid
+flowchart TD
+  Entry["index.html → main.jsx"] --> Store["Redux Provider"]
+  Store --> Router["BrowserRouter → App.jsx"]
+  Router --> Layout["Layout · session and navigation"]
+  Layout --> Screen["Outlet · current screen"]
+  Screen -->|HTTP requests| Axios["Axios + BASE_URL"]
+  Screen -->|chat and presence| Socket["Socket.IO client"]
+  Axios --> API["Express API"]
+  Socket --> API
+  Screen -->|dispatch action| State["Redux slices"]
+  State -->|selector updates view| Screen
 ```
 
-### **Step 3: Configure Environment Variables**
-Create a `.env` file in the root directory:
-```env
-VITE_BACKEND_URL=http://localhost:7777
+### Read these files in order
+
+1. [index.html](index.html) selects the theme before first paint. [main.jsx](src/main.jsx) mounts React and supplies the Redux store and browser history.
+2. [App.jsx](src/App.jsx) declares routes, motion preferences and toast notifications. [Layout.jsx](src/components/Layout.jsx) restores the session, renders the shared navigation and inserts the selected route through `Outlet`.
+3. [Navbar.jsx](src/components/Navbar.jsx) handles search, the account menu and logout. [BottomTabBar.jsx](src/components/BottomTabBar.jsx) provides mobile shortcuts. [Footer.jsx](src/components/Footer.jsx) exports the shared brand and landing links as well as the wordmark.
+4. [appStore.js](src/utils/appStore.js) combines four **slices**. A slice holds one part of shared state and the operations that update it. `useSelector` reads that state. `dispatch` sends an action to a reducer, which calculates the next state.
+5. [constants.js](src/utils/constants.js) supplies the HTTP base URL. [socket.js](src/utils/socket.js) constructs the chat connection. A URL path in one file does not configure the other.
+
+| State | Owner | Lifetime |
+| --- | --- | --- |
+| Signed-in profile | [user](src/utils/userSlice.js) | Restored from the server after refresh |
+| Discoverable developers | [feed](src/utils/feedSlice.js) | Updated when a card is acted on |
+| Network and incoming requests | [connections](src/utils/connectionSlice.js), [requests](src/utils/requestSlice.js) | Shared lists cleared on logout |
+| Drafts, filters, loading flags, chat messages | Individual components and hooks | Usually reset on unmount. Saved records live in MongoDB. |
+| Login credential | Browser cookie | Sent with credentialed requests. JavaScript cannot read the HTTP-only token. |
+| Appearance | `localStorage` key `devconnect-theme` | Persists in the same browser across sessions |
+
+## Screen map
+
+Paths here are browser locations. For example, opening `/feed` displays the screen, which fetches JSON from `/api/feed` in production.
+
+| URL | Start reading here | Purpose |
+| --- | --- | --- |
+| `/` | [Home](src/components/Home.jsx) | Public landing page with interactive examples. A restored user goes to `/feed`. |
+| `/login` | [Login](src/components/Login.jsx) | Switch between signup and login. Signup opens Profile. Login opens Feed. |
+| `/profile` | [Profile](src/components/Profile.jsx) → [Editprofile](src/components/Editprofile.jsx) | Edit details, photo and skills with a live card preview |
+| `/feed` | [Feed](src/components/Feed.jsx) → [UserCard](src/components/UserCard.jsx) | Interested or Ignore |
+| `/search`, `/smart-matches` | [Search](src/components/Search.jsx), [SmartMatches](src/components/SmartMatches.jsx) | Name lookup and skill overlap |
+| `/requests`, `/connections` | [Request](src/components/Request.jsx), [Connections](src/components/Connections.jsx) | Review requests and message accepted connections |
+| `/chat/:targetUserid` | [Chat](src/components/Chat.jsx) | Direct conversation and online status |
+| `/board`, `/board/new` | [Board](src/components/Board.jsx), [CreatePost](src/components/CreatePost.jsx) | Browse, filter or publish opportunities |
+| `/board/my`, `/board/:postId` | [MyBoard](src/components/MyBoard.jsx), [PostDetail](src/components/PostDetail.jsx) | My posts, My applications, reviews and group links |
+| `/groups`, `/groups/new` | [Groups](src/components/Groups.jsx), [CreateGroup](src/components/CreateGroup.jsx) | Group inbox and manual creation |
+| `/groups/:groupId` | [GroupChat](src/components/GroupChat.jsx), [GroupMembers](src/components/GroupMembers.jsx) | History, live messages and member management |
+| `/memberships` | [Memberships](src/components/Memberships.jsx) | Sync open payments, compare plans or view an active plan |
+| `/payment-success`, `/payment-cancel` | [PaymentSuccess](src/components/PaymentSuccess.jsx), [PaymentFailed](src/components/PaymentFailed.jsx) | Return from Stripe Checkout |
+| `/error` and unmatched URLs | [Error](src/components/Error.jsx) | Recovery screen using [shark.avif](public/shark.avif) |
+
+A segment starting with `:` is a parameter. Replace it with a real record ID. Keep the exact capitalization of imports and filenames on Linux.
+
+## Feature walkthroughs
+
+### Restore a session
+
+A fresh Redux store starts with a null user. On `/`, Layout waits for `GET /profile/view` so a signed-in user does not briefly see the landing page. A guest may get a normal 401. Check connectivity if a previously working session disappears. An API outage can also leave the user unset.
+
+The logo targets Feed when signed in and Home when signed out. Logout calls the server, clears the four slices and replaces the current history entry with `/login`. The login page keeps the logo and theme control. Individual API routes enforce access independently of the browser.
+
+### Find a collaborator
+
+- **By name** — submit navbar search. For skill overlap, add skills in Profile, save, then open Smart Matches. The backend calculates the [match score](../backend/README.md#discovery).
+- **By connection** — Interested creates a request. The other person chooses Requests → Accept. Connections → Message opens a direct chat. On mobile, Chats opens Connections.
+- **By opportunity** — a post and its applications have their own lifecycle. Accepting an applicant creates group access without adding a personal connection.
+
+```mermaid
+sequenceDiagram
+  participant A as Author
+  participant API as DevConnect API
+  participant B as Applicant
+  A->>API: Create Team / Project with one spot
+  B->>API: Apply from the post detail screen
+  A->>API: My posts → Applicants → Accept
+  API->>API: Reserve spot, create group, close full post
+  API-->>A: Open group chat
+  B->>API: Refresh My applications
+  API-->>B: Accepted and group link
 ```
 
-### **Step 4: Start Development Server**
-```bash
-npm run dev
-```
+[boardHelpers.js](src/utils/boardHelpers.js) maps internal post types to labels and formats expiry. CreatePost converts comma-separated skills into unique lowercase values. Keep the form limits and expiry options aligned with [backend constants](../backend/src/utils/constants.js). The landing page’s people, posts and messages are labeled examples held in memory.
 
-The app will run on: `http://localhost:5173`
+### Follow a chat message
 
-### **Step 5: Build for Production**
-```bash
-npm run build
-```
+HTTP loads saved messages. Socket.IO delivers new ones. Direct chat loads history and joins a room for the user pair. It ignores its own echoed messages. Group chat waits for `groupJoined`, merges history with live events by message ID and loads older messages using a `before` cursor. A cursor marks where the previous page ended.
 
-### **Step 6: Preview Production Build**
-```bash
-npm run preview
-```
+Group sends wait up to 15 seconds for an acknowledgement. A timeout is ambiguous. Check history before resending. When leaving a screen, clean up listeners and disconnect the socket so returning to the chat does not duplicate messages.
 
----
+### Recognize the integration boundaries
 
-## 🔑 Environment Variables
+| Feature | Browser responsibility | Server responsibility |
+| --- | --- | --- |
+| Profile photo | Preview locally, then send `FormData` with `profilePic` and JSON-encoded skills | Upload to S3 and save the resulting URL |
+| Membership | Request Checkout, follow Stripe’s URL, send returned `session_id` for verification, refresh state | Validate payment and update membership. Check Memberships before retrying a payment. |
+| [AI assistant](src/components/AIChatbot.jsx) | Display a conversation and send one question up to 300 characters | Build the Gemini prompt. The model receives the current question without earlier chat turns. |
 
-Create a `.env` file:
+## Design system
 
-```env
-# Backend API URL
-VITE_BACKEND_URL=http://localhost:7777
-```
+- [index.css](src/index.css) defines Tailwind CSS 4 and daisyUI tokens. Use `bg-base-100` for panels, `bg-base-200` for the page, `text-base-content` for text and `border-line` for separation. Outfit is the display font and Inter is the body font.
+- [ThemeToggle](src/components/ThemeToggle.jsx) updates the root `data-mode` attribute. Device preference applies until a manual choice is stored. Test refresh, system changes, two tabs and blocked storage. Keep the early script in `index.html` consistent with the toggle.
+- [Home.css](src/components/Home.css) styles the shared navbar and scopes the illustrated landing palette, animations and continuous footer gradient. Preserve reduced-motion handling, sticky header clearance and keyboard focus.
+- [MemberAvatar](src/components/MemberAvatar.jsx) and [tierIcons](src/utils/tierIcons.js) share Silver and Gold styling with profile cards. A badge renders account data. The server decides eligibility.
 
-⚠️ **Note:** Vite requires `VITE_` prefix for environment variables to be accessible in the app.
+## Verification
 
----
+| Symptom | First check |
+| --- | --- |
+| A deep link works only after clicking around | Check Nginx’s `try_files` fallback and the route in App. |
+| Login succeeds, then the user disappears | Inspect the cookie, `withCredentials`, origin and `/profile/view` response in browser developer tools. |
+| API returns HTML | Inspect the request URL. A missing `/api` prefix can send it to the React fallback. |
+| Chat history works but new messages do not | Inspect the Socket.IO handshake, cookie and Nginx upgrade headers. |
+| A new environment value has no effect | Check the active Vite mode, rebuild and verify which `dist` directory Nginx serves. |
 
-## 🧩 Component Documentation
+**Before shipping**, run lint and build. Check 390px and 1440px in both themes. Test signup, logout, refreshing a private screen, searching, connecting, applying to a one-spot post and messaging from a second browser profile. Check empty lists, failed requests, back navigation, focus and the mobile tab bar. There is no automated browser test command in [package.json](package.json).
 
-### **🔐 Authentication Components**
-
-#### **Login.jsx**
-**Purpose:** Combined login/signup form with state toggle
-
-**Features:**
-- Email and password validation
-- Password visibility toggle (Eye/EyeOff icons)
-- Error message display
-- Automatic redirect after authentication
-- Responsive design
-
-**State Management:**
-```javascript
-const [emailId, setEmail] = useState("");
-const [password, setPassword] = useState("");
-const [showPassword, setShowPassword] = useState(false);
-const [isSignUpForm, setSignUpForm] = useState(false);
-```
-
----
-
-### **👤 Profile Components**
-
-#### **Profile.jsx**
-**Purpose:** Display and edit user profile
-
-**Features:**
-- View current profile information
-- Live preview of changes
-- Skill management (add/remove)
-- Photo URL validation
-- AI chatbot integration
-
----
-
-#### **EditProfile.jsx**
-**Purpose:** Form for editing user profile
-
-**Editable Fields:**
-- `firstName`, `lastName`
-- `age`, `gender`
-- `photoUrl`, `about`
-- `skills` (array)
-
-**API Call:**
-```javascript
-axios.patch(
-  `${BASE_URL}/profile/edit`,
-  { firstName, lastName, age, photoUrl, about, gender, skills },
-  { withCredentials: true }
-);
-```
-
----
-
-### **🎴 User Discovery Components**
-
-#### **Feed.jsx**
-**Purpose:** Main feed showing suggested users
-
-**Features:**
-- Priority-based display (Gold > Silver > Normal)
-- Shimmer loading effect
-- Empty state handling
-- Swipe-style card interaction
-
-**Redux Integration:**
-```javascript
-const feed = useSelector((store) => store.feed);
-dispatch(addFeed(res.data?.feed));
-```
-
----
-
-#### **UserCard.jsx**
-**Purpose:** Reusable card component for displaying user profiles
-
-**Features:**
-- Membership badge display (Gold/Silver crown)
-- Dynamic shadow effects based on membership
-- Interested/Ignore buttons
-- Skills display
-- Photo and basic info
-
-**Membership Badge Logic:**
-```javascript
-const isGold = memberships?.Gold?.active;
-const isSilver = memberships?.Silver?.active;
-```
-
----
-
-#### **SmartMatches.jsx**
-**Purpose:** Display skill-based matches with similarity scores
-
-**Features:**
-- Jaccard similarity algorithm (backend calculates)
-- Color-coded match percentages:
-  - 🟢 **Green:** 70%+ match
-  - 🟡 **Yellow:** 40-69% match
-  - 🔴 **Red:** <40% match
-- Grid layout with animations
-- Lazy loading on button click
-
-**Match Color Function:**
-```javascript
-const getMatchColor = (score) => {
-  if (score >= 70) return "bg-green-500 shadow-green";
-  if (score >= 40) return "bg-yellow-400 shadow-yellow";
-  return "bg-red-500 shadow-red";
-};
-```
-
----
-
-#### **Search.jsx**
-**Purpose:** Search users by name with pagination
-
-**Features:**
-- Query parameter from URL
-- Infinite scroll with "Load More"
-- Results deduplication
-- Empty state handling
-
-**Pagination Logic:**
-```javascript
-const [page, setPage] = useState(1);
-const [hasMore, setHasMore] = useState(true);
-
-// Detect end of results
-if (newUsers.length < 9) {
-  setHasMore(false);
-}
-```
-
----
-
-### **🤝 Connection Components**
-
-#### **Connections.jsx**
-**Purpose:** Display all accepted connections
-
-**Features:**
-- List view with avatars
-- Skills display
-- "Chat" button navigation
-- Empty state handling
-
----
-
-#### **Requests.jsx**
-**Purpose:** Manage incoming connection requests
-
-**Features:**
-- Accept/Reject buttons
-- Instant UI update on action
-- Profile preview cards
-- Empty state handling
-
-**Redux Update:**
-```javascript
-dispatch(removeFromRequests(id));
-```
-
----
-
-### **💬 Chat Component**
-
-#### **Chat.jsx**
-**Purpose:** Real-time messaging interface
-
-**Features:**
-- Socket.IO connection management
-- Online/offline status indicator
-- Message history loading
-- Auto-scroll to bottom
-- Optimistic UI updates
-- Multi-tab support
-
-**Socket Events:**
-```javascript
-// Join room
-socket.emit("joinChat", { targetUserId });
-
-// Send message
-socket.emit("sendMessage", { targetUserId, newMsg });
-
-// Receive messages
-socket.on("receiveMessage", (data) => {
-  setMessages((prev) => [...prev, data]);
-});
-
-// Online status
-socket.on("userStatusChanged", (data) => {
-  setIsOnline(data.online);
-});
-```
-
-**Prevent Duplicate Messages:**
-```javascript
-if (data.senderId?.toString() === userId?.toString()) {
-  return prev; // Skip own message
-}
-```
-
----
-
-### **💳 Payment Components**
-
-#### **Membership.jsx**
-**Purpose:** Display and purchase membership plans
-
-**Features:**
-- Silver & Gold plan cards
-- Active membership indicators
-- Days remaining countdown
-- Extend membership option
-- Stripe checkout redirect
-
-**Days Calculation:**
-```javascript
-const getDaysLeft = (expiryDate) => {
-  const diff = new Date(expiryDate) - new Date();
-  return diff > 0 ? Math.ceil(diff / (1000 * 60 * 60 * 24)) : 0;
-};
-```
-
----
-
-#### **PaymentSuccess.jsx & PaymentFail.jsx**
-**Purpose:** Post-payment redirect pages
-
-**Features:**
-- Success: Confirmation message + redirect to profile
-- Failure: Error explanation + retry option
-
----
-
-### **🤖 AI Component**
-
-#### **AIChatbot.jsx**
-**Purpose:** Floating AI assistant chatbot
-
-**Features:**
-- Toggle open/close (🤖/✕)
-- Message history
-- Character limit (300)
-- Loading indicators
-- Auto-scroll to bottom
-- Gradient UI design
-
-**API Call:**
-```javascript
-axios.post(
-  `${BASE_URL}/ai/chat`,
-  { message: currentInput },
-  { withCredentials: true }
-);
-```
-
----
-
-### **🎨 UI Components**
-
-#### **Navbar.jsx**
-**Purpose:** Main navigation bar
-
-**Features:**
-- Logo and branding
-- Search bar (desktop only)
-- Membership crown badges
-- User avatar dropdown
-- Navigation links:
-  - Home, Profile, Smart Matches
-  - Connections, Requests, Membership
-  - Logout
-
-**Search Functionality:**
-```javascript
-const handleSearch = (e) => {
-  e.preventDefault();
-  navigate(`/search?query=${searchText}`);
-  setSearchText("");
-};
-```
-
----
-
-#### **Footer.jsx**
-**Purpose:** Footer with contact and social links
-
-**Features:**
-- Brand information
-- Contact details (email, phone)
-- Social media links (GitHub, LinkedIn)
-- Copyright notice
-
----
-
-#### **Landing.jsx**
-**Purpose:** Marketing landing page
-
-**Features:**
-- Hero section with CTA
-- Feature cards (Connect, Chat, Premium)
-- AI chatbot integration
-- Responsive design
-
----
-
-#### **Shimmer.jsx**
-**Purpose:** Loading skeleton component
-
-**Features:**
-- Customizable count
-- Responsive grid layout
-- DaisyUI skeleton styling
-
----
-
-#### **Error.jsx**
-**Purpose:** Generic error page
-
-**Features:**
-- Friendly error illustration
-- Refresh button
-- Redirect to feed
-
----
-
-## 🗂️ State Management
-
-### **Redux Store Structure**
-
-```javascript
-{
-  user: {
-    _id, firstName, lastName, emailId,
-    age, gender, photoUrl, about, skills,
-    memberships: {
-      Silver: { active, expiresAt },
-      Gold: { active, expiresAt }
-    }
-  },
-  feed: [ /* array of user objects */ ],
-  connections: [ /* array of connection objects */ ],
-  requests: [ /* array of request objects */ ]
-}
-```
-
----
-
-### **Redux Slices**
-
-#### **userSlice.js**
-**Actions:**
-- `addUser(userData)` - Set user data
-- `removeUser()` - Clear user (logout)
-
----
-
-#### **feedSlice.js**
-**Actions:**
-- `addFeed(feedArray)` - Set feed data
-- `removeFromFeed(userId)` - Remove user from feed
-- `removeFeed()` - Clear feed
-
----
-
-#### **connections.js**
-**Actions:**
-- `addConnections(connectionsArray)` - Set connections
-- `removeConnections()` - Clear connections
-
----
-
-#### **requests.js**
-**Actions:**
-- `addRequests(requestsArray)` - Set requests
-- `removeFromRequests(requestId)` - Remove single request
-- `removeRequests()` - Clear all requests
-
----
-
-## 🛤️ Routing Structure
-
-### **Route Configuration**
-
-| Path | Component | Protected | Description |
-|------|-----------|-----------|-------------|
-| `/` | `Landing` | ❌ | Public landing page |
-| `/login` | `Login` | 🔒 Reverse | Login/signup (redirect if logged in) |
-| `/feed` | `Feed` | ✅ | Main user feed |
-| `/profile` | `Profile` | ✅ | User profile editing |
-| `/smart-matches` | `SmartMatches` | ✅ | Skill-based matches |
-| `/connections` | `Connections` | ✅ | Accepted connections |
-| `/requests` | `Requests` | ✅ | Incoming requests |
-| `/chat/:targetUserId` | `Chat` | ✅ | Real-time chat |
-| `/search` | `Search` | ✅ | User search results |
-| `/membership` | `Membership` | ✅ | Membership plans |
-| `/payment-success` | `PaymentSuccess` | ✅ | Payment confirmation |
-| `/payment-cancel` | `PaymentFailed` | ✅ | Payment failure |
-| `*` | `Error` | ❌ | 404 error page |
-
----
-
-### **Route Protection**
-
-```javascript
-
-// Body component handles authentication check for all other routes
-<Route path="/" element={<Body />}>
-  {/* All protected routes nested here */}
-</Route>
-```
-
----
-
-## 🔌 Socket.IO Integration
-
-### **Connection Setup**
-
-**File:** `utils/socket.js`
-
-```javascript
-import io from "socket.io-client";
-import { BASE_URL } from "./constants";
-
-export const createSocketConnection = () => {
-  return io(BASE_URL, {
-    withCredentials: true, // Send cookies for authentication
-  });
-};
-```
-
----
-
-### **Usage in Chat Component**
-
-```javascript
-const socket = createSocketConnection();
-socketRef.current = socket;
-
-// Join chat room
-socket.emit("joinChat", { targetUserId });
-
-// Send message
-socket.emit("sendMessage", { targetUserId, newMsg });
-
-// Listen for messages
-socket.on("receiveMessage", (data) => {
-  setMessages((prev) => [...prev, data]);
-});
-
-// Cleanup
-return () => socket.disconnect();
-```
-
----
-
-## 🎨 Styling Guide
-
-### **Tailwind CSS + DaisyUI**
-
-**Configuration:** `index.css`
-```css
-@import "tailwindcss";
-@plugin "daisyui";
-```
-
----
-
-### **Responsive Breakpoints**
-
-| Breakpoint | Size | Usage |
-|------------|------|-------|
-| `sm:` | 640px+ | Tablet portrait |
-| `md:` | 768px+ | Tablet landscape |
-| `lg:` | 1024px+ | Desktop |
-| `xl:` | 1280px+ | Large desktop |
-
----
-
-### **Common Utility Classes**
-
-```javascript
-// Buttons
-btn btn-primary          // Primary button
-btn btn-outline          // Outlined button
-btn btn-error            // Error/danger button
-
-// Cards
-card bg-base-200         // Card container
-card-body                // Card content
-card-title               // Card heading
-
-// Badges
-badge badge-outline      // Outlined badge
-badge badge-secondary    // Secondary color badge
-
-// Loading
-loading loading-spinner  // Spinner animation
-skeleton                 // Skeleton loader
-```
-
----
-
-### **Membership Styling**
-
-**Gold Member:**
-```javascript
-border-2 border-yellow-400
-shadow-[0_0_25px_rgba(234,179,8,0.7)]
-```
-
-**Silver Member:**
-```javascript
-border-2 border-gray-300
-shadow-[0_0_20px_rgba(209,213,219,0.7)]
-```
-
----
-
-## 📊 Summary
-
-| Category | Count | Description |
-|----------|-------|-------------|
-| **Components** | 21 | Reusable UI components |
-| **Pages** | 15 | Routable pages/views |
-| **Redux Slices** | 4 | State management modules |
-| **Routes** | 14 | Client-side routes |
-| **Real-time Features** | 2 | Chat + Online status |
-| **API Integrations** | 3 | Backend + Stripe + Gemini |
-
----
-
-## 🎯 Core Highlights
-
-✅ **Modern React Architecture** - Hooks, functional components, Redux Toolkit  
-✅ **Real-time Communication** - Socket.IO with multi-tab support  
-✅ **Smart Algorithms** - Skill matching, priority feed  
-✅ **Seamless Payments** - Stripe checkout integration  
-✅ **AI-Powered** - Google Gemini chatbot  
-✅ **Responsive Design** - Mobile-first with Tailwind CSS  
-✅ **Production-Ready** - Error handling, loading states, optimistic UI  
-✅ **SEO Optimized** - Meta tags, semantic HTML  
-
----
-
-## 👨‍💻 Author
-
-**Ritesh Gite**  
-Full Stack Developer | MERN Stack Specialist
-
-[![GitHub](https://img.shields.io/badge/GitHub-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/riteshgite)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/ritesh-gite)
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
----
-
-**⭐ If you found this project helpful, please give it a star!**
+[Backend contracts](../backend/README.md) · [Deploy and recover](../deployment.md) · [Ritesh Gite](https://github.com/RiteshGite)
